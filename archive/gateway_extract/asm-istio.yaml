@@ -1,0 +1,83 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  annotations:
+    gateway.istio.io/alias-for: asm-gateway
+    gateway.istio.io/controller-version: "5"
+    gateway.istio.io/name-override: asm-gw-istio-asm-gateway
+    internal.istio.io/export-service: "false"
+    networking.istio.io/service-type: ClusterIP
+  creationTimestamp: "2024-08-29T15:07:15Z"
+  generation: 1
+  name: asm-gw-istio-asm-gateway
+  namespace: asm-gateway
+  ownerReferences:
+  - apiVersion: gateway.networking.k8s.io/v1beta1
+    kind: Gateway
+    name: asm-gateway
+    uid: 1c5c74f4-b5a1-497c-a0e5-e5740c60c026
+  resourceVersion: "10774"
+  uid: 09db792f-6db0-4e04-a72e-6786a5e19203
+spec:
+  gatewayClassName: istio
+  listeners:
+  - allowedRoutes:
+      namespaces:
+        from: All
+    name: http
+    port: 80
+    protocol: HTTPS
+    tls:
+      certificateRefs:
+      - group: ""
+        kind: Secret
+        name: asm-gw-asm-gateway
+      mode: Terminate
+status:
+  addresses:
+  - type: Hostname
+    value: asm-gw-istio-asm-gateway.asm-gateway.svc.cluster.local
+  conditions:
+  - lastTransitionTime: "2024-08-29T15:07:15Z"
+    message: Resource accepted
+    observedGeneration: 1
+    reason: Accepted
+    status: "True"
+    type: Accepted
+  - lastTransitionTime: "2024-08-29T15:07:24Z"
+    message: Resource programmed, assigned to service(s) asm-gw-istio-asm-gateway.asm-gateway.svc.cluster.local:80
+    observedGeneration: 1
+    reason: Programmed
+    status: "True"
+    type: Programmed
+  listeners:
+  - attachedRoutes: 0
+    conditions:
+    - lastTransitionTime: "2024-08-29T15:07:15Z"
+      message: No errors found
+      observedGeneration: 1
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2024-08-29T15:07:15Z"
+      message: No errors found
+      observedGeneration: 1
+      reason: NoConflicts
+      status: "False"
+      type: Conflicted
+    - lastTransitionTime: "2024-08-29T15:07:15Z"
+      message: No errors found
+      observedGeneration: 1
+      reason: Programmed
+      status: "True"
+      type: Programmed
+    - lastTransitionTime: "2024-08-29T15:07:17Z"
+      message: No errors found
+      observedGeneration: 1
+      reason: ResolvedRefs
+      status: "True"
+      type: ResolvedRefs
+    name: http
+    supportedKinds:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute

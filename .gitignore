@@ -1,0 +1,77 @@
+# If you prefer the allow list template instead of the deny list, see community template:
+# https://github.com/github/gitignore/blob/main/community/Golang/Go.AllowList.gitignore
+#
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.tgz
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Ignore Terraform state and backup files in iac
+# Ignore Terraform state files
+*.tfstate
+*.tfstate.backup
+*.tfstate.*
+
+# Ignore crash logs
+crash.log
+
+# Ignore any core dump files
+core.*
+
+# Ignore Terraform plan files
+*.tfplan
+
+# Ignore Terraform override files (if used)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ignore variables files (if sensitive information might be present)
+# *.tfvars
+*.tfvars.json
+
+# Ignore directories containing Terraform configuration lock files
+**/.terraform/*
+**/.terraform.lock.hcl
+
+# Ignore platform specific Terraform directories
+infrastructure/gcp/**/.terraform/*
+infrastructure/gcp/lz-init/**/.terraform/*
+infrastructure/gcp/bootstrap/**/.terraform/*
+infrastructure/gcp/network/**/.terraform/*
+infrastructure/gcp/workloads/**/.terraform/*
+
+# Ignore Terraform state files within specific directories
+infrastructure/gcp/lz-init/*.tfstate
+infrastructure/gcp/bootstrap/*.tfstate
+infrastructure/gcp/network/*.tfstate
+infrastructure/gcp/workloads/*.tfstate
+
+# Ignore Terraform plan output files within specific directories
+infrastructure/gcp/lz-init/*.tfplan
+infrastructure/gcp/bootstrap/*.tfplan
+infrastructure/gcp/network/*.tfplan
+platfinfrastructure/gcporm/workloads/*.tfplan
+
+# Ignore any .DS_Store files (for macOS)
+.DS_Store
+
+# Python-related files
+usecases/dora/apps/ingestion/__pycache__/
+usecases/dora/apps/retrieval/__pycache__/
+*.pyc*
+*.pyo*
+
+usecases/dora/apps/inference/infvenv
+
+

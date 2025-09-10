@@ -1,0 +1,278 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "2"
+    gateway.istio.io/alias-for: asm-gateway
+    internal.istio.io/export-service: "false"
+    networking.istio.io/service-type: ClusterIP
+  creationTimestamp: "2024-08-28T08:11:56Z"
+  generation: 2
+  labels:
+    gateway.istio.io/managed: istio.io-gateway-controller
+  name: asm-gw-istio-asm-gateway
+  namespace: asm-gateway
+  ownerReferences:
+  - apiVersion: gateway.networking.k8s.io/v1beta1
+    kind: Gateway
+    name: asm-gw-istio-asm-gateway
+    uid: 322eccff-6b53-483a-8179-d4d6e909e688
+  resourceVersion: "40054"
+  uid: edc89f77-8881-43a7-9f65-6880189863e9
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      istio.io/gateway-name: asm-gw-istio-asm-gateway
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        gateway.istio.io/alias-for: asm-gateway
+        internal.istio.io/export-service: "false"
+        istio.io/rev: asm-managed-rapid
+        networking.istio.io/service-type: ClusterIP
+        prometheus.io/path: /stats/prometheus
+        prometheus.io/port: "15020"
+        prometheus.io/scrape: "true"
+      creationTimestamp: null
+      labels:
+        istio.io/gateway-name: asm-gw-istio-asm-gateway
+        service.istio.io/canonical-name: asm-gw-istio-asm-gateway
+        service.istio.io/canonical-revision: latest
+        sidecar.istio.io/inject: "false"
+    spec:
+      containers:
+      - args:
+        - proxy
+        - router
+        - --domain
+        - $(POD_NAMESPACE).svc.cluster.local
+        - --proxyLogLevel
+        - warning
+        - --proxyComponentLogLevel
+        - misc:error
+        - --log_output_level
+        - default:info
+        - --stsPort=15463
+        env:
+        - name: JWT_POLICY
+          value: third-party-jwt
+        - name: PILOT_CERT_PROVIDER
+          value: system
+        - name: CA_ADDR
+          value: meshca.googleapis.com:443
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+        - name: INSTANCE_IP
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.podIP
+        - name: SERVICE_ACCOUNT
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.serviceAccountName
+        - name: HOST_IP
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.hostIP
+        - name: ISTIO_CPU_LIMIT
+          valueFrom:
+            resourceFieldRef:
+              divisor: "0"
+              resource: limits.cpu
+        - name: PROXY_CONFIG
+          value: |
+            {"discoveryAddress":"meshconfig.googleapis.com:443","proxyMetadata":{"CA_PROVIDER":"GoogleCA","CA_ROOT_CA":"/etc/ssl/certs/ca-certificates.crt","CA_TRUSTANCHOR":"","FLEET_PROJECT_NUMBER":"601883038104","GCP_METADATA":"cashout-dev-a603|601883038104|object-store-public|europe-west2-b","OUTPUT_CERTS":"/etc/istio/proxy","PROXY_CONFIG_XDS_AGENT":"true","XDS_AUTH_PROVIDER":"gcp","XDS_ROOT_CA":"/etc/ssl/certs/ca-certificates.crt"},"meshId":"proj-601883038104"}
+        - name: ISTIO_META_POD_PORTS
+          value: '[]'
+        - name: ISTIO_META_APP_CONTAINERS
+        - name: GOMEMLIMIT
+          valueFrom:
+            resourceFieldRef:
+              divisor: "0"
+              resource: limits.memory
+        - name: GOMAXPROCS
+          valueFrom:
+            resourceFieldRef:
+              divisor: "0"
+              resource: limits.cpu
+        - name: ISTIO_META_CLUSTER_ID
+          value: cn-cashout-dev-a603-europe-west2-b-object-store-public
+        - name: ISTIO_META_NODE_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.nodeName
+        - name: ISTIO_META_INTERCEPTION_MODE
+          value: REDIRECT
+        - name: ISTIO_META_WORKLOAD_NAME
+          value: asm-gw-istio-asm-gateway
+        - name: ISTIO_META_OWNER
+          value: kubernetes://apis/apps/v1/namespaces/asm-gateway/deployments/asm-gw-istio-asm-gateway
+        - name: ISTIO_META_MESH_ID
+          value: proj-601883038104
+        - name: ISTIO_META_CLOUDRUN_ADDR
+          value: asm-object-store-public-asm-managed-ytbctb6uak-6j7t67sh3q-nw.a.run.app:443
+        - name: ISTIO_META_ENABLE_MCP_LRS
+          value: "true"
+        - name: TRUST_DOMAIN
+          value: cashout-dev-a603.svc.id.goog
+        - name: CA_PROVIDER
+          value: GoogleCA
+        - name: CA_ROOT_CA
+          value: /etc/ssl/certs/ca-certificates.crt
+        - name: CA_TRUSTANCHOR
+        - name: FLEET_PROJECT_NUMBER
+          value: "601883038104"
+        - name: GCP_METADATA
+          value: cashout-dev-a603|601883038104|object-store-public|europe-west2-b
+        - name: OUTPUT_CERTS
+          value: /etc/istio/proxy
+        - name: PROXY_CONFIG_XDS_AGENT
+          value: "true"
+        - name: XDS_AUTH_PROVIDER
+          value: gcp
+        - name: XDS_ROOT_CA
+          value: /etc/ssl/certs/ca-certificates.crt
+        image: gcr.io/gke-release/asm/proxyv2:1.19.10-asm.6
+        imagePullPolicy: IfNotPresent
+        name: istio-proxy
+        ports:
+        - containerPort: 15021
+          name: status-port
+          protocol: TCP
+        - containerPort: 15090
+          name: http-envoy-prom
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 4
+          httpGet:
+            path: /healthz/ready
+            port: 15021
+            scheme: HTTP
+          periodSeconds: 15
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: "2"
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+          runAsGroup: 1337
+          runAsNonRoot: true
+          runAsUser: 1337
+        startupProbe:
+          failureThreshold: 30
+          httpGet:
+            path: /healthz/ready
+            port: 15021
+            scheme: HTTP
+          initialDelaySeconds: 1
+          periodSeconds: 1
+          successThreshold: 1
+          timeoutSeconds: 1
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /var/run/secrets/workload-spiffe-uds
+          name: workload-socket
+        - mountPath: /var/run/secrets/credential-uds
+          name: credential-socket
+        - mountPath: /var/run/secrets/workload-spiffe-credentials
+          name: workload-certs
+        - mountPath: /var/lib/istio/data
+          name: istio-data
+        - mountPath: /etc/istio/proxy
+          name: istio-envoy
+        - mountPath: /var/run/secrets/tokens
+          name: istio-token
+        - mountPath: /etc/istio/pod
+          name: istio-podinfo
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        sysctls:
+        - name: net.ipv4.ip_unprivileged_port_start
+          value: "0"
+      serviceAccount: asm-gw-istio-asm-gateway-istio
+      serviceAccountName: asm-gw-istio-asm-gateway-istio
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - emptyDir: {}
+        name: workload-socket
+      - emptyDir: {}
+        name: credential-socket
+      - emptyDir: {}
+        name: workload-certs
+      - emptyDir:
+          medium: Memory
+        name: istio-envoy
+      - emptyDir: {}
+        name: istio-data
+      - downwardAPI:
+          defaultMode: 420
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.labels
+            path: labels
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.annotations
+            path: annotations
+        name: istio-podinfo
+      - name: istio-token
+        projected:
+          defaultMode: 420
+          sources:
+          - serviceAccountToken:
+              audience: cashout-dev-a603.svc.id.goog
+              expirationSeconds: 43200
+              path: istio-token
+status:
+  availableReplicas: 1
+  conditions:
+  - lastTransitionTime: "2024-08-28T08:12:05Z"
+    lastUpdateTime: "2024-08-28T08:12:05Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2024-08-28T08:11:56Z"
+    lastUpdateTime: "2024-08-28T08:24:05Z"
+    message: ReplicaSet "asm-gw-istio-asm-gateway-6859bdcfb4" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 2
+  readyReplicas: 1
+  replicas: 1
+  updatedReplicas: 1

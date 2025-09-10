@@ -1,0 +1,89 @@
+cat << EOF | kubectl apply -f -
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: creator-rolebinding
+  namespace: cos
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: configmap-reader
+subjects:
+- kind: ServiceAccount
+  name: creator
+  namespace: cos
+EOF
+
+cat << EOF | kubectl apply -f -
+apiVersion: v1
+automountServiceAccountToken: true
+kind: ServiceAccount
+metadata:
+  name: creator
+  namespace: cos
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: creator
+  namespace: cos
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: creator
+      app.kubernetes.io/name: creator
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: creator
+        app.kubernetes.io/name: creator
+    spec:
+      containers:
+      - env:
+        - name: KUBECONFIG
+          value: redis-config
+        - name: namespace
+          value: cos
+        image: europe-west2-docker.pkg.dev/cashout-dev-a603/creator/creator:latest
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /liveness
+            port: 8080
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: creator
+        ports:
+        - containerPort: 8080
+          name: default
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /readiness
+            port: 8080
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources: {}
+        securityContext: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: creator
+      serviceAccountName: creator
+EOF

@@ -1,0 +1,90 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  annotations:
+    networking.gke.io/last-reconcile-time: "2024-08-28T08:13:40Z"
+  creationTimestamp: "2024-08-28T08:11:55Z"
+  finalizers:
+  - gateway.finalizer.networking.gke.io
+  generation: 1
+  name: asm-gw-gke-asm-gateway
+  namespace: asm-gateway
+  ownerReferences:
+  - apiVersion: gateway.networking.k8s.io/v1beta1
+    kind: Gateway
+    name: asm-gateway
+    uid: a5ea2ba4-a2b2-43d5-9d0d-00fe67df3457
+  resourceVersion: "33124"
+  uid: fefb3320-3104-42c7-9c0b-7883b766c480
+spec:
+  gatewayClassName: gke-l7-gxlb
+  listeners:
+  - allowedRoutes:
+      namespaces:
+        from: All
+    name: http
+    port: 80
+    protocol: HTTP
+status:
+  conditions:
+  - lastTransitionTime: "2024-08-28T08:13:40Z"
+    message: The OSS Gateway API has deprecated this condition, do not depend on it.
+    observedGeneration: 1
+    reason: Scheduled
+    status: "True"
+    type: Scheduled
+  - lastTransitionTime: "2024-08-28T08:13:40Z"
+    message: ""
+    observedGeneration: 1
+    reason: Accepted
+    status: "True"
+    type: Accepted
+  - lastTransitionTime: "2024-08-28T08:13:40Z"
+    message: 'error cause: no-error-isolation: Service &TypeMeta{Kind:Service,APIVersion:v1,}
+      has unsupported BackendConfig annotation(s) cloud.google.com/backend-config={"default":
+      "asm-gw-asm-gateway"}'
+    observedGeneration: 1
+    reason: Invalid
+    status: "False"
+    type: Programmed
+  - lastTransitionTime: "2024-08-28T08:13:40Z"
+    message: The OSS Gateway API has altered the "Ready" condition semantics and reserved
+      it for future use.  GKE Gateway will stop emitting it in a future update, use
+      "Programmed" instead.
+    observedGeneration: 1
+    reason: NotReady
+    status: "False"
+    type: Ready
+  - lastTransitionTime: "2024-08-28T08:13:40Z"
+    message: 'Gateway: Invalid : error cause: no-error-isolation: Service &TypeMeta{Kind:Service,APIVersion:v1,}
+      has unsupported BackendConfig annotation(s) cloud.google.com/backend-config={"default":
+      "asm-gw-asm-gateway"} ===== Route/asm-gateway/asm-gw-asm-gateway-80: error cause:
+      no-error-isolation: Service &TypeMeta{Kind:Service,APIVersion:v1,} has unsupported
+      BackendConfig annotation(s) cloud.google.com/backend-config={"default": "asm-gw-asm-gateway"}'
+    observedGeneration: 1
+    reason: Error
+    status: "False"
+    type: networking.gke.io/GatewayHealthy
+  listeners:
+  - attachedRoutes: 1
+    conditions:
+    - lastTransitionTime: "2024-08-28T08:13:40Z"
+      message: 'error cause: no-error-isolation: Service &TypeMeta{Kind:Service,APIVersion:v1,}
+        has unsupported BackendConfig annotation(s) cloud.google.com/backend-config={"default":
+        "asm-gw-asm-gateway"}'
+      observedGeneration: 1
+      reason: Pending
+      status: "False"
+      type: Programmed
+    - lastTransitionTime: "2024-08-28T08:13:40Z"
+      message: The OSS Gateway API has altered the "Ready" condition semantics and
+        reserved it for future use.  GKE Gateway will stop emitting it in a future
+        update, use "Programmed" instead.
+      observedGeneration: 1
+      reason: NotReady
+      status: "False"
+      type: Ready
+    name: http
+    supportedKinds:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute

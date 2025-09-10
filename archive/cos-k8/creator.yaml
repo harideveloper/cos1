@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+  creationTimestamp: "2024-09-02T09:19:12Z"
+  generation: 1
+  labels:
+    app.kubernetes.io/instance: creator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: creator
+    app.kubernetes.io/version: 0.1.0
+    helm.sh/chart: creator-0.1.0
+    kustomize.toolkit.fluxcd.io/name: creator
+    kustomize.toolkit.fluxcd.io/namespace: flux-system
+  name: creator
+  namespace: golang-object-store
+  resourceVersion: "53021"
+  uid: 51fdafc4-9362-409a-a3e2-f2542fd96bd5
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: creator
+      app.kubernetes.io/name: creator
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: creator
+        app.kubernetes.io/name: creator
+    spec:
+      containers:
+      - env:
+        - name: KUBECONFIG
+          value: redis-config
+        - name: namespace
+          value: golang-object-store
+        image: europe-west2-docker.pkg.dev/cashout-dev-a603/creator/creator:latest
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /liveness
+            port: 8080
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: creator
+        ports:
+        - containerPort: 8080
+          name: default
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /readiness
+            port: 8080
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources: {}
+        securityContext: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: creator
+      serviceAccountName: creator
+      terminationGracePeriodSeconds: 30
+status:
+  conditions:
+  - lastTransitionTime: "2024-09-02T09:19:12Z"
+    lastUpdateTime: "2024-09-02T09:19:12Z"
+    message: Deployment does not have minimum availability.
+    reason: MinimumReplicasUnavailable
+    status: "False"
+    type: Available
+  - lastTransitionTime: "2024-09-02T09:29:14Z"
+    lastUpdateTime: "2024-09-02T09:29:14Z"
+    message: ReplicaSet "creator-6c4d887546" has timed out progressing.
+    reason: ProgressDeadlineExceeded
+    status: "False"
+    type: Progressing
+  observedGeneration: 1
+  replicas: 1
+  unavailableReplicas: 1
+  updatedReplicas: 1

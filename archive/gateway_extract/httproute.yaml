@@ -1,0 +1,59 @@
+kind: HTTPRoute
+metadata:
+  creationTimestamp: "2024-08-29T15:07:16Z"
+  generation: 1
+  name: asm-gw-asm-gateway-80
+  namespace: asm-gateway
+  ownerReferences:
+  - apiVersion: gateway.networking.k8s.io/v1beta1
+    kind: Gateway
+    name: asm-gateway
+    uid: 1c5c74f4-b5a1-497c-a0e5-e5740c60c026
+  resourceVersion: "12252"
+  uid: 7bf4b993-c6e6-4603-aee8-5c9cc8088337
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: asm-gw-gke-asm-gateway
+    namespace: asm-gateway
+    sectionName: http
+  rules:
+  - backendRefs:
+    - group: ""
+      kind: Service
+      name: asm-gw-istio-asm-gateway
+      port: 80
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+status:
+  parents:
+  - conditions:
+    - lastTransitionTime: "2024-08-29T15:09:10Z"
+      message: ""
+      observedGeneration: 1
+      reason: ResolvedRefs
+      status: "True"
+      type: ResolvedRefs
+    - lastTransitionTime: "2024-08-29T15:09:10Z"
+      message: ""
+      observedGeneration: 1
+      reason: Accepted
+      status: "True"
+      type: Accepted
+    - lastTransitionTime: "2024-08-29T15:11:42Z"
+      message: ""
+      observedGeneration: 1
+      reason: ReconciliationSucceeded
+      status: "True"
+      type: Reconciled
+    controllerName: networking.gke.io/gateway
+    parentRef:
+      group: gateway.networking.k8s.io
+      kind: Gateway
+      name: asm-gw-gke-asm-gateway
+      namespace: asm-gateway
+      sectionName: http

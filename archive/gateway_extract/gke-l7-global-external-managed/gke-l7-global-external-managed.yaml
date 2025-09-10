@@ -1,0 +1,86 @@
+cat << EOF | kubectl apply -f -
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: istio-gateway-object-store
+  namespace: asm-gateway
+  annotations:
+    gateway.istio.io/alias-for: istio-gateway-object-store
+    gateway.istio.io/controller-version: "5"
+    gateway.istio.io/name-override: istio-gateway-object-store
+    internal.istio.io/export-service: "false"
+    networking.istio.io/service-type: ClusterIP
+spec:
+  gatewayClassName: istio
+  listeners:
+  - name: default
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: All
+EOF
+
+
+cat << EOF | kubectl apply -f -
+kind: Gateway
+apiVersion: gateway.networking.k8s.io/v1
+metadata:
+  name: gke-gateway-object-store
+  namespace: asm-gateway
+spec:
+  gatewayClassName: gke-l7-global-external-managed
+  listeners:
+  - name: http
+    protocol: HTTP
+    port: 80
+    allowedRoutes:
+      namespaces:
+        from: All
+EOF
+
+cat << EOF | kubectl apply -f -
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: gateway-bind-httproute
+  namespace: asm-gateway
+spec:
+  parentRefs:
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    name: gke-gateway-object-store
+    namespace: asm-gateway
+    sectionName: http
+  rules:
+  - backendRefs:
+    - group: ""
+      kind: Service
+      name: istio-gateway-object-store
+      port: 80
+      weight: 1
+    matches:
+    - path:
+        type: PathPrefix
+        value: /
+EOF
+
+
+
+cat << EOF | kubectl apply -f -
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: frontend
+  namespace: onlineboutique
+spec:
+  parentRefs:
+  - kind: Gateway
+    name: istio-gateway-object-store
+    namespace: asm-gateway
+  rules:
+  - backendRefs:
+    - kind: Service
+      name: frontend
+      port: 80
+EOF
